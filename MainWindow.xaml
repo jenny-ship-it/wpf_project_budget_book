@@ -1,0 +1,293 @@
+﻿<Window x:Class="wpf_project.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="오늘의 여유 - 실시간 가계부" Height="860" Width="1320" MinHeight="700" MinWidth="1060"
+        Background="#F8FAFC">
+    <Window.Resources>
+        <SolidColorBrush x:Key="SidebarBgBrush" Color="#FFFFFF" />
+        <SolidColorBrush x:Key="BorderBrushLight" Color="#E2E8F0" />
+        <SolidColorBrush x:Key="PrimaryBrush" Color="#2563EB" />
+        <SolidColorBrush x:Key="TextMainBrush" Color="#0F172A" />
+        <SolidColorBrush x:Key="TextSubBrush" Color="#64748B" />
+        <SolidColorBrush x:Key="MintBrush" Color="#059669" />
+        <LinearGradientBrush x:Key="HeroBgBrush" StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#0F172A" Offset="0" />
+            <GradientStop Color="#1E293B" Offset="1" />
+        </LinearGradientBrush>
+
+        <Style x:Key="CardStyle" TargetType="Border">
+            <Setter Property="Background" Value="White" />
+            <Setter Property="BorderBrush" Value="#E2E8F0" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="16" />
+            <Setter Property="Padding" Value="20" />
+        </Style>
+
+        <Style x:Key="NavButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="#334155" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="12,10" />
+            <Setter Property="Margin" Value="0,0,0,6" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+
+        <Style x:Key="PrimaryButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#2563EB" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="14,9" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+    </Window.Resources>
+
+    <!-- [필수조건: 레이아웃 1 - DockPanel] 상단 메뉴바 + 본문 Grid 배치 -->
+    <DockPanel>
+        <!-- [필수조건: 메뉴(Menu)] 입력, 조회, 검색, 수정, 삭제, 정렬, 리포트 기능 -->
+        <Menu DockPanel.Dock="Top" Background="White" BorderBrush="#E2E8F0" BorderThickness="0,0,0,1" Padding="10,4">
+            <MenuItem Header="📥 입력(등록)">
+                <MenuItem Header="🧾 지출 / 영수증 OCR 등록" Click="OpenExpenseWindow_Click" />
+                <MenuItem Header="💰 월급 / 수입 등록" Click="OpenIncomeWindow_Click" />
+                <MenuItem Header="📅 미래 일정 예상 지출 계획" Click="OpenFuturePlanWindow_Click" />
+            </MenuItem>
+            <MenuItem Header="🔍 조회 · 검색">
+                <MenuItem Header="📆 오늘 날짜로 이동" Click="JumpToday_Click" />
+                <MenuItem Header="🔄 DB 전체 새로고침" Click="RefreshAll_Click" />
+                <MenuItem Header="🔎 내역 키워드 검색" Click="FocusSearchBox_Click" />
+            </MenuItem>
+            <MenuItem Header="✏️ 수정 · 삭제">
+                <MenuItem Header="📝 선택한 내역 수정" Click="EditSelectedRecord_Click" />
+                <MenuItem Header="🗑️ 선택한 내역 삭제" Click="DeleteSelectedRecord_Click" />
+            </MenuItem>
+            <MenuItem Header="↕️ 정렬">
+                <MenuItem Header="금액 높은 순 정렬" Click="SortAmountDesc_Click" />
+                <MenuItem Header="금액 낮은 순 정렬" Click="SortAmountAsc_Click" />
+                <MenuItem Header="등록 시간순 정렬" Click="SortTime_Click" />
+            </MenuItem>
+            <MenuItem Header="📊 분석 리포트">
+                <MenuItem Header="🥧 원형 그래프 소비 리포트 창 열기" Click="OpenReportWindow_Click" />
+            </MenuItem>
+        </Menu>
+
+        <!-- [필수조건: 레이아웃 2 - Grid] 좌측 사이드바 + 우측 메인 영역 -->
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="235" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- 1. 좌측 사이드바 -->
+            <Border Grid.Column="0" Background="{StaticResource SidebarBgBrush}"
+                    BorderBrush="{StaticResource BorderBrushLight}" BorderThickness="0,0,1,0" Padding="18">
+                <DockPanel LastChildFill="False">
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="4,0,0,24">
+                        <Border Width="32" Height="32" CornerRadius="8" Background="{StaticResource PrimaryBrush}" Margin="0,0,10,0">
+                            <TextBlock Text="O" Foreground="White" FontWeight="Bold" FontSize="16"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <TextBlock Text="오늘의 여유" FontSize="17" FontWeight="Bold"
+                                   Foreground="{StaticResource TextMainBrush}" VerticalAlignment="Center" />
+                    </StackPanel>
+
+                    <StackPanel DockPanel.Dock="Top">
+                        <Button Content="🏠  대시보드 · 캘린더" Style="{StaticResource NavButtonStyle}" Click="RefreshAll_Click" />
+                        <Button Content="🧾  지출 · 영수증 등록" Style="{StaticResource NavButtonStyle}" Click="OpenExpenseWindow_Click" />
+                        <Button Content="💰  월급 · 수입 등록" Style="{StaticResource NavButtonStyle}" Click="OpenIncomeWindow_Click" />
+                        <Button Content="📊  원형 그래프 리포트" Style="{StaticResource NavButtonStyle}" Click="OpenReportWindow_Click" />
+                    </StackPanel>
+
+                    <!-- 하단 프로필 카드 -->
+                    <Border DockPanel.Dock="Bottom" Background="#F8FAFC" CornerRadius="12" Padding="12" Margin="0,12,0,0">
+                        <DockPanel>
+                            <Border DockPanel.Dock="Left" Width="34" Height="34" CornerRadius="17" Background="#DBEAFE" Margin="0,0,10,0">
+                                <TextBlock Text="지" Foreground="{StaticResource PrimaryBrush}" FontWeight="Bold"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="백지흔" FontWeight="SemiBold" FontSize="13" Foreground="{StaticResource TextMainBrush}" />
+                                <TextBlock Text="MySQL 실시간 연동" FontSize="11" Foreground="{StaticResource TextSubBrush}" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+
+                    <!-- 이달의 월급/저축 요약 카드 -->
+                    <Border DockPanel.Dock="Bottom" Background="#EFF6FF" CornerRadius="14" Padding="14">
+                        <StackPanel>
+                            <TextBlock Text="💰 이번 달 월급 · 수입" FontWeight="Bold" FontSize="12" Foreground="{StaticResource PrimaryBrush}" />
+                            <TextBlock x:Name="SidebarIncomeText" Text="0원" FontSize="16" FontWeight="Bold"
+                                       Foreground="{StaticResource TextMainBrush}" Margin="0,4,0,6" />
+                            <TextBlock x:Name="SidebarUsableText" Text="가용 예산(70%): 0원" FontSize="11"
+                                       Foreground="{StaticResource TextSubBrush}" />
+                        </StackPanel>
+                    </Border>
+                </DockPanel>
+            </Border>
+
+            <!-- 2. 우측 메인 작업 공간 -->
+            <Grid Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <!-- 상단 헤더바 (실시간 오늘 날짜 반영) -->
+                <Border Grid.Row="0" Background="White" BorderBrush="{StaticResource BorderBrushLight}"
+                        BorderThickness="0,0,0,1" Padding="24,14">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                            <Button Content="+ 월급 입력" Background="#ECFDF5" Foreground="#047857" FontWeight="Bold"
+                                    BorderThickness="0" Padding="12,9" Margin="0,0,8,0" Click="OpenIncomeWindow_Click" />
+                            <Button Content="+ 지출 / 영수증" Style="{StaticResource PrimaryButtonStyle}"
+                                    Click="OpenExpenseWindow_Click" />
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock x:Name="HeaderTodayText" Text="2026년 12월 8일 화요일" FontSize="12" Foreground="{StaticResource TextSubBrush}" />
+                            <TextBlock Text="좋은 아침이에요, 지흔님" FontSize="20" FontWeight="Bold"
+                                       Foreground="{StaticResource TextMainBrush}" Margin="0,2,0,0" />
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+
+                <!-- 본문 스크롤 뷰 -->
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="22">
+                    <StackPanel>
+                        <!-- 상단 예산 히어로 배너 (월급 대비 사용률 및 오늘 안전 소비 한도 실시간 계산) -->
+                        <Border Background="{StaticResource HeroBgBrush}" CornerRadius="20" Padding="24" Margin="0,0,0,18">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="360" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock x:Name="HeroMonthBadgeText" Text="2026년 12월 REALTIME BUDGET" Foreground="#94A3B8" FontSize="11" FontWeight="Bold" />
+                                    <TextBlock Text="오늘 안전 소비 한도 (월급·잔여일 실시간 반영)" Foreground="White" FontSize="16" FontWeight="SemiBold" Margin="0,4,0,4" />
+                                    <TextBlock x:Name="HeroSafeLimitText" Text="0원" Foreground="White" FontSize="32" FontWeight="Bold" />
+                                    <TextBlock x:Name="HeroGuideText" Text="월급을 등록하면 남은 일수에 맞춰 오늘 쓸 수 있는 금액이 자동 계산돼요."
+                                               Foreground="#CBD5E1" FontSize="12" Margin="0,6,0,0" />
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <DockPanel Margin="0,0,0,6">
+                                        <TextBlock Text="이번 달 가용 예산 사용률" Foreground="#CBD5E1" FontSize="12" />
+                                        <TextBlock x:Name="HeroUsedPercentText" Text="0% 사용" Foreground="#34D399" FontWeight="Bold" FontSize="12"
+                                                   DockPanel.Dock="Right" HorizontalAlignment="Right" />
+                                    </DockPanel>
+                                    <ProgressBar x:Name="HeroBudgetProgress" Value="0" Maximum="100" Height="10"
+                                                 Background="#334155" Foreground="#34D399" BorderThickness="0" />
+                                    <DockPanel Margin="0,8,0,0">
+                                        <TextBlock x:Name="HeroSpentSummaryText" Text="사용: 0원" Foreground="White" FontWeight="SemiBold" FontSize="12" />
+                                        <TextBlock x:Name="HeroRemainingBudgetText" Text="남은 예산: 0원" Foreground="#94A3B8" FontSize="12"
+                                                   DockPanel.Dock="Right" HorizontalAlignment="Right" />
+                                    </DockPanel>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <!-- 중단 그리드: 실시간 월 캘린더 + 선택 날짜 수입/지출 상세 및 검색/수정/삭제 -->
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="1.85*" />
+                                <ColumnDefinition Width="18" />
+                                <ColumnDefinition Width="1.15*" />
+                            </Grid.ColumnDefinitions>
+
+                            <!-- 좌측: 실시간 월 캘린더 카드 -->
+                            <Border Grid.Column="0" Style="{StaticResource CardStyle}">
+                                <StackPanel>
+                                    <DockPanel Margin="0,0,0,14">
+                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Button Content="◀" Width="30" Height="28" Margin="0,0,6,0" Click="PrevMonth_Click" />
+                                            <TextBlock x:Name="CalendarHeaderYmText" Text="2026. 12" FontWeight="Bold" FontSize="14"
+                                                       VerticalAlignment="Center" Margin="4,0,10,0" />
+                                            <Button Content="▶" Width="30" Height="28" Click="NextMonth_Click" />
+                                        </StackPanel>
+                                        <StackPanel>
+                                            <TextBlock Text="REALTIME CALENDAR" FontSize="11" FontWeight="Bold" Foreground="{StaticResource PrimaryBrush}" />
+                                            <TextBlock x:Name="CalendarTitleText" Text="12월 소비 · 수입 캘린더" FontSize="17" FontWeight="Bold"
+                                                       Foreground="{StaticResource TextMainBrush}" />
+                                        </StackPanel>
+                                    </DockPanel>
+
+                                    <!-- [필수조건: 레이아웃 3 - UniformGrid] 요일 헤더 -->
+                                    <UniformGrid Columns="7" Margin="0,0,0,6">
+                                        <TextBlock Text="일" HorizontalAlignment="Center" Foreground="#EF4444" FontWeight="SemiBold" />
+                                        <TextBlock Text="월" HorizontalAlignment="Center" Foreground="{StaticResource TextSubBrush}" FontWeight="SemiBold" />
+                                        <TextBlock Text="화" HorizontalAlignment="Center" Foreground="{StaticResource TextSubBrush}" FontWeight="SemiBold" />
+                                        <TextBlock Text="수" HorizontalAlignment="Center" Foreground="{StaticResource TextSubBrush}" FontWeight="SemiBold" />
+                                        <TextBlock Text="목" HorizontalAlignment="Center" Foreground="{StaticResource TextSubBrush}" FontWeight="SemiBold" />
+                                        <TextBlock Text="금" HorizontalAlignment="Center" Foreground="{StaticResource TextSubBrush}" FontWeight="SemiBold" />
+                                        <TextBlock Text="토" HorizontalAlignment="Center" Foreground="#2563EB" FontWeight="SemiBold" />
+                                    </UniformGrid>
+
+                                    <!-- 42칸(6주 x 7일) 동적 날짜 그리드 (어떤 월이든 1일~말일 완벽 표시) -->
+                                    <UniformGrid x:Name="CalendarGrid" Columns="7" Rows="6" />
+
+                                    <TextBlock Text="🟢 수입/월급   🔴 지출   🔵 미래 예정   |   오늘 이후 날짜 클릭 시 미래 지출 계획 창이 열립니다"
+                                               FontSize="11" Foreground="{StaticResource TextSubBrush}" Margin="0,12,0,0" />
+                                </StackPanel>
+                            </Border>
+
+                            <!-- 우측: 선택 날짜 상세 내역 + 검색/수정/삭제 -->
+                            <Border Grid.Column="2" Style="{StaticResource CardStyle}">
+                                <DockPanel LastChildFill="False">
+                                    <StackPanel DockPanel.Dock="Top">
+                                        <DockPanel>
+                                            <TextBlock x:Name="DetailBadgeText" Text="0건" DockPanel.Dock="Right" HorizontalAlignment="Right"
+                                                       Background="#EFF6FF" Foreground="{StaticResource PrimaryBrush}" Padding="8,3" FontSize="11" FontWeight="Bold" />
+                                            <TextBlock x:Name="DetailDateText" Text="오늘 내역" FontSize="15" FontWeight="Bold"
+                                                       Foreground="{StaticResource TextMainBrush}" />
+                                        </DockPanel>
+
+                                        <TextBlock Text="선택 날짜 지출 합계" FontSize="12" Foreground="{StaticResource TextSubBrush}" Margin="0,10,0,2" />
+                                        <TextBlock x:Name="DetailSpentText" Text="0원" FontSize="22" FontWeight="Bold"
+                                                   Foreground="{StaticResource TextMainBrush}" />
+                                        <TextBlock x:Name="DetailLimitText" Text="안전 한도 여유" FontSize="12"
+                                                   Foreground="{StaticResource MintBrush}" Margin="0,2,0,10" />
+
+                                        <!-- 실시간 검색창 -->
+                                        <DockPanel Margin="0,0,0,8">
+                                            <Button DockPanel.Dock="Right" Content="검색" Padding="10,5" Margin="6,0,0,0" Click="SearchButton_Click" />
+                                            <TextBox x:Name="SearchKeywordBox" Padding="8,5" ToolTip="상호명 또는 카테고리 검색"
+                                                     TextChanged="SearchKeywordBox_TextChanged" />
+                                        </DockPanel>
+                                    </StackPanel>
+
+                                    <!-- 하단 추가/수정/삭제 버튼 영역 -->
+                                    <UniformGrid DockPanel.Dock="Bottom" Columns="3" Margin="0,10,0,0">
+                                        <Button Content="+ 추가" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,4,0" Click="OpenExpenseWindow_Click" />
+                                        <Button Content="수정" Background="#F1F5F9" BorderThickness="0" FontWeight="SemiBold" Margin="2,0" Click="EditSelectedRecord_Click" />
+                                        <Button Content="삭제" Background="#FEE2E2" Foreground="#B91C1C" BorderThickness="0" FontWeight="SemiBold" Margin="4,0,0,0" Click="DeleteSelectedRecord_Click" />
+                                    </UniformGrid>
+
+                                    <!-- 내역 리스트 -->
+                                    <ListBox x:Name="DetailTransactionList" BorderThickness="0" Background="Transparent"
+                                             HorizontalContentAlignment="Stretch" MaxHeight="340"
+                                             ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <DockPanel Margin="0,5">
+                                                    <TextBlock Text="{Binding SignedAmountText}" DockPanel.Dock="Right" FontWeight="Bold"
+                                                               Foreground="{StaticResource TextMainBrush}" VerticalAlignment="Center" />
+                                                    <TextBlock Text="{Binding Icon}" FontSize="16" Margin="0,0,10,0" VerticalAlignment="Center" />
+                                                    <StackPanel>
+                                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Foreground="{StaticResource TextMainBrush}" />
+                                                        <TextBlock Text="{Binding MetaText}" FontSize="11" Foreground="{StaticResource TextSubBrush}" />
+                                                    </StackPanel>
+                                                </DockPanel>
+                                            </DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                    </ListBox>
+                                </DockPanel>
+                            </Border>
+                        </Grid>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Grid>
+    </DockPanel>
+</Window>

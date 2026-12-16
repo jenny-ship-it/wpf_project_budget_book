@@ -1,0 +1,109 @@
+﻿<Window x:Class="wpf_project.FuturePlanForm"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="미래 지출 계획" Height="620" Width="460"
+        WindowStartupLocation="CenterOwner">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="18">
+        <StackPanel>
+            <TextBlock x:Name="TargetDateText"
+                       Text="2026-12-08 예상 지출 시뮬레이션"
+                       FontSize="16"
+                       FontWeight="Bold"
+                       Margin="0,0,0,8" />
+
+            <Border Background="#F8FAFC"
+                    BorderBrush="#E2E8F0"
+                    BorderThickness="1"
+                    CornerRadius="6"
+                    Padding="12"
+                    Margin="0,0,0,14">
+                <StackPanel>
+                    <TextBlock x:Name="SafeLimitText"
+                               Text="일일 안전 한도: 18,000원"
+                               FontWeight="SemiBold"
+                               Margin="0,0,0,4" />
+                    <TextBlock x:Name="ExistingSpentText"
+                               Text="기존 등록 금액: 0원"
+                               Foreground="DimGray" />
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="일정 이름" FontWeight="SemiBold" Margin="0,0,0,4" />
+            <TextBox x:Name="PlanTitleBox"
+                     Padding="6"
+                     Margin="0,0,0,14" />
+
+            <!-- 식비 슬라이더 -->
+            <DockPanel Margin="0,0,0,2">
+                <TextBlock Text="식비" FontWeight="SemiBold" DockPanel.Dock="Left" />
+                <TextBlock x:Name="FoodValueText" Text="0원" HorizontalAlignment="Right" DockPanel.Dock="Right" />
+            </DockPanel>
+            <Slider x:Name="FoodSlider"
+                    Minimum="0" Maximum="50000" TickFrequency="1000" IsSnapToTickEnabled="True"
+                    ValueChanged="Slider_ValueChanged"
+                    />
+
+            <!-- 교통 슬라이더 -->
+            <DockPanel Margin="0,0,0,2">
+                <TextBlock Text="교통" FontWeight="SemiBold" DockPanel.Dock="Left" />
+                <TextBlock x:Name="TransportValueText" Text="0원" HorizontalAlignment="Right" DockPanel.Dock="Right" />
+            </DockPanel>
+            <Slider x:Name="TransportSlider"
+                    Minimum="0" Maximum="30000" TickFrequency="500" IsSnapToTickEnabled="True"
+                    ValueChanged="Slider_ValueChanged"
+                    Margin="0,0,0,12" />
+
+            <!-- 카페 슬라이더 -->
+            <DockPanel Margin="0,0,0,2">
+                <TextBlock Text="카페" FontWeight="SemiBold" DockPanel.Dock="Left" />
+                <TextBlock x:Name="CafeValueText" Text="0원" HorizontalAlignment="Right" DockPanel.Dock="Right" />
+            </DockPanel>
+            <Slider x:Name="CafeSlider"
+                    Minimum="0" Maximum="30000" TickFrequency="500" IsSnapToTickEnabled="True"
+                    ValueChanged="Slider_ValueChanged"
+                    Margin="0,0,0,12" />
+
+            <!-- 쇼핑 슬라이더 -->
+            <DockPanel Margin="0,0,0,2">
+                <TextBlock Text="쇼핑" FontWeight="SemiBold" DockPanel.Dock="Left" />
+                <TextBlock x:Name="ShoppingValueText" Text="0원" HorizontalAlignment="Right" DockPanel.Dock="Right" />
+            </DockPanel>
+            <Slider x:Name="ShoppingSlider"
+                    Minimum="0" Maximum="100000" TickFrequency="1000" IsSnapToTickEnabled="True"
+                    ValueChanged="Slider_ValueChanged"
+                    Margin="0,0,0,16" />
+
+            <!-- 예상 합계 및 한도 비교 안내 -->
+            <Border Background="#EFF6FF"
+                    BorderBrush="#BFDBFE"
+                    BorderThickness="1"
+                    CornerRadius="6"
+                    Padding="12"
+                    Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock x:Name="TotalExpectedText"
+                               Text="총 예상 지출: 0원"
+                               FontSize="15"
+                               FontWeight="Bold"
+                               Margin="0,0,0,4" />
+                    <TextBlock x:Name="ForecastSummaryText"
+                               Text="안전 한도 대비 예상 결과를 계산합니다."
+                               TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <!-- 저장 / 취소 버튼 -->
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="저장"
+                        Click="SavePlanButton_Click"
+                        Width="80"
+                        Padding="8"
+                        Margin="0,0,8,0" />
+                <Button Content="취소"
+                        Click="CancelButton_Click"
+                        Width="80"
+                        Padding="8" />
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</Window>
